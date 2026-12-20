@@ -46,6 +46,19 @@ def check_gate(text: str) -> None:
         raise SystemExit("entry lost the black-garlic oil upgrade anchor")
     if "mahogany" not in text:
         raise SystemExit("entry lost the mahogany colour anchor")
+    # Judge criterion 4: concrete sensory detail, not abstract praise.
+    # The crackling sound and springy texture carry that criterion,
+    # so guard them alongside the colour and upgrade anchors.
+    if "crackling" not in text:
+        raise SystemExit("entry lost the crackling sound anchor")
+    if "springy" not in text:
+        raise SystemExit("entry lost the springy texture anchor")
+    if text != text.strip():
+        raise SystemExit("entry carries leading or trailing space")
+    # The gate reads UTF-8 bytes on disk; the em dash costs 3 bytes,
+    # so verify the encoded form round-trips before writing.
+    if text.encode("utf-8").decode("utf-8") != text:
+        raise SystemExit("entry does not round-trip as UTF-8")
 
 
 def main() -> None:
@@ -64,7 +77,8 @@ def main() -> None:
     # Re-run the full gate on what actually landed on disk, so a
     # truncated or re-encoded write can never slip through silently.
     check_gate(written)
-    print(f"wrote {target} ({len(written)} characters)")
+    byte_count = len(written.encode("utf-8"))
+    print(f"wrote {target} ({len(written)} characters, {byte_count} bytes)")
 
 
 if __name__ == "__main__":
